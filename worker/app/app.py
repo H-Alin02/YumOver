@@ -9,7 +9,6 @@ from fastapi import FastAPI, Header, HTTPException
 from app.config import get_settings
 from app.gemini import AdaptedRecipe, adapt, get_client
 from app.retrieval import (
-    MAX_MISSING,
     Index,
     build_index,
     reach,
@@ -84,8 +83,7 @@ def suggest(
         ingredients=[i.model_dump() for i in request.ingredients],
     )
     matches = retrieve(index, request.pantry, request.also_have, k=request.k)
-    nearly_complete = [m for m in matches if len(m.missing) <= MAX_MISSING]
-    if request.ask and not nearly_complete:
+    if request.ask and len(matches) < request.k:
         extras = suggest_extras(index, request.pantry, request.also_have)
         if extras:
             return SuggestResponse(

@@ -65,3 +65,13 @@ def test_extras_are_the_ingredients_that_unlock_most_recipes(index):
 def test_staples_alone_get_no_extras(index):
     found = suggest_extras(index, ["sale", "olio-di-oliva"], [])
     assert found == []
+
+
+def test_recipes_missing_too_much_are_never_retrieved(index):
+    # Pasta al Forno Pasta e Fagioli and Minestrone miss 6 to 8 ingredients
+    assert retrieve(index, ["carote", "pasta-corta"]) == []
+    
+    
+def test_extras_tied_on_score_are_not_cut_at_three(index):
+    # uova and pasta-corta both unlock one recipe; with 3 slots uova was cut
+    assert "uova" in suggest_extras(index, ["zucchine"], [])
