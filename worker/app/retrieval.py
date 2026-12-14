@@ -8,9 +8,10 @@ from dataclasses import dataclass
 
 K = 3
 MIN_MATCH = 1
-MAX_MISSING = 1
+MAX_MISSING = 1  # with only one ingredient in common, a recipe is kept if at most this many are missing
 MAX_MISSING_AFTER_EXTRA = 2  # how many can still be missing once the user adds an extra
-QUESTION_SIZE = 3  # how many extras the question offers
+MAX_MISSING_GEMINI = 4  # a recipe missing more than this is too far for Gemini to adapt, so it is dropped
+QUESTION_SIZE = 6  # how many extras the question offers
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,8 @@ def retrieve(
         if len(matched) < min_match:
             continue
         if len(matched) == 1 and len(missing) > MAX_MISSING:
+            continue
+        if len(missing) > MAX_MISSING_GEMINI:
             continue
         if not needed & from_pantry:
             continue

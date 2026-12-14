@@ -187,3 +187,13 @@ def test_a_thin_pantry_gets_a_question(recipes, ingredients, monkeypatch):
 def test_ask_false_never_asks(recipes, ingredients):
     data = ask_worker(["melanzane"], recipes, ingredients, ask=False)
     assert data["question"] is None
+
+
+def test_fewer_than_k_recipes_gets_a_question(recipes, ingredients, monkeypatch):
+    def gemini_must_not_be_called(recipe, pantry):
+        raise AssertionError("Gemini was called while the worker should only ask")
+
+    monkeypatch.setattr(app_module, "adapt", gemini_must_not_be_called)
+    data = ask_worker(["zucchine"], recipes, ingredients)
+    assert data["results"] == []
+    assert data["question"]
