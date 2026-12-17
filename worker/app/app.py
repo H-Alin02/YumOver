@@ -1,4 +1,5 @@
 import logging
+import os
 import secrets
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
@@ -27,7 +28,14 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="YumOver AI Worker", lifespan=lifespan)
+docs = os.getenv("ENABLE_DOCS")
+
+if docs == "true":
+    openapi_url = "/openapi.json"
+else:
+    openapi_url = None
+
+app = FastAPI(title="YumOver AI Worker", lifespan=lifespan, openapi_url=openapi_url)
 
 
 @app.get("/health")
@@ -86,11 +94,8 @@ def suggest(
     if request.ask and len(matches) < request.k:
         extras = suggest_extras(index, request.pantry, request.also_have)
         if extras:
-            return SuggestResponse(
-                results=[],
-                question=extras
-            )
-    
+            return SuggestResponse(results=[], question=extras)
+
     full_pantry = request.pantry + request.also_have
     by_id = {r.id: r for r in request.recipes}
     with ThreadPoolExecutor(max_workers=max(len(matches), 1)) as pool:
