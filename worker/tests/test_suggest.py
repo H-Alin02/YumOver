@@ -74,6 +74,15 @@ def test_health():
     assert response.json() == {"status": "OK"}
 
 
+def test_docs_are_hidden_by_default():
+    response_docs = client.get("/docs")
+    assert response_docs.status_code == 404
+    response_redocs = client.get("/redoc")
+    assert response_redocs.status_code == 404
+    response_openapi = client.get("/openapi.json")
+    assert response_openapi.status_code == 404
+
+
 def test_suggest_finds_carbonara(recipes, ingredients):
     payload = body(["spaghetti", "uova", "guanciale", "pecorino"], recipes, ingredients)
     response = client.post("/suggest", json=payload)

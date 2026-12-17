@@ -15,6 +15,7 @@ uv sync
 
 ```bash
 uv run worker                                          # http://127.0.0.1:8001
+ENABLE_DOCS=true uv run worker                         # also serves docs pages
 uv run uvicorn app.app:app --port 8001 --reload        # with auto-reload
 ```
 
