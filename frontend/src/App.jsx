@@ -8,6 +8,7 @@ import StatusMessage from "./components/StatusMessage";
 import RecipeSkeleton from "./components/RecipeSkeleton";
 import { callAPI } from "./api";
 import QuestionBox from "./components/QuestionBox";
+import AllergenNotice from "./components/AllergenNotice";
 
 const MIN_INGREDIENTS = 1;
 
@@ -139,6 +140,7 @@ export default function App() {
           status={status}
           count={recipes.length}
         />)}
+        <AllergenNotice />
         {status === "loading" && <RecipeSkeleton />}
         <RecipeList
           recipes={recipes}
