@@ -2,6 +2,11 @@ import "dotenv/config";
 import { connectDB, disconnectDB } from "./config/db.js";
 import app from "./app.js";
 
+if (!process.env.WORKER_SECRET) {
+  console.error("WORKER_SECRET is missing or empty: the gateway cannot call the worker");
+  process.exit(1);
+}
+
 connectDB();
 
 const PORT = process.env.PORT || 8000;
