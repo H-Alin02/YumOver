@@ -5,11 +5,13 @@
 
 ### Learning software engineering by building an app against food waste.
 
+**[Try it at yumover.cloud.run](https://yumover.cloud.run)** (the app is in Italian)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)]()
 [![Python](https://img.shields.io/badge/Python-FastAPI-3776AB?logo=python&logoColor=white)]()
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)]()
-[![MVP progress](https://img.shields.io/github/milestones/progress/H-Alin02/YumOver/1)](https://github.com/H-Alin02/YumOver/milestone/1)
+[![Public MVP](https://img.shields.io/github/milestones/progress/H-Alin02/YumOver/6?label=public%20MVP)](https://github.com/H-Alin02/YumOver/milestone/6)
 [![Last commit](https://img.shields.io/github/last-commit/H-Alin02/YumOver)]()
 
 </div>
@@ -18,24 +20,27 @@
 
 ## What is YumOver?
 
-YumOver is two things, and they are not the same.
+YumOver is an app against food waste. You tell it what you have at home and it suggests something you can cook with it. Ok... you will say "it's just another recipe app, boooring". And for now, yes, it's mostly recipes. But my vision is to help people have a better relationship with food and notice how much of it they waste, starting small. The app should learn your habits over time and help you from there. One thing at a time though.
 
-**YumOver** is an app that tries to tackle food waste differently. Instead of just giving you recipes for leftovers (which is what they all do), it tries to teach you how to waste less upstream: how to shop, how to store, how to cook what you have. The philosophy is a bit anti-commercial: if it works well, over time you won't need it anymore. That is one of the reasons I wanted to build it.
+I'm building it on my own, mainly to learn a lot of new things. Software engineering, starting from my clumsy attempts at the frontend and going all the way back to the backend. Using AI in an app (at this stage it's mostly just Gemini behind the scenes adapting the recipes, but I have big plans in mind). Then CI/CD, Docker, deploying and whatever breaks next.
 
-**A learning path.** Every piece of this project is open. The code, the decisions, the mistakes. I am building it while I learn, following a real SDLC cycle from theory to deploy.
+Great news: I want to ship an MVP very soon, and you can already try it... [it's online](https://yumover.cloud.run)! If something more comes out of it, even better. And if something goes wrong while you try it, tell me about it.
 
----
+### What it does today
 
-## Goal
+- Pick what you have at home from a list
+- Get up to three recipes adapted to it, with the substitutions explained
+- If it finds little, it asks if you also have something else
 
-Teach people to waste less food. Not with a tracker or a mandatory shopping list, but by trying to change how people think about the food they buy and cook.
+BE CAREFUL! It doesn't check allergens yet, so if you have an allergy read the ingredients before you cook.
 
-The app does three things:
-- Get 3 recipes adapted to the ingredients you have. No endless lists.
-- Learn something every time: storage tips, substitutions, techniques — built into every suggestion.
-- Track impact: meals saved, money saved.
+### Where it's going
 
-The coaching grows with you. Starts with simple tips, then adapts as it learns your patterns. You decide how much help you want.
+- Use first what is about to go bad
+- A lot of recipes focused on avoiding waste, and new ways of preparing food. You will also learn a lot ;)
+- Remember what you tend to waste
+- Tips on shopping and storing food
+- Maybe a phone app
 
 ---
 
@@ -43,20 +48,21 @@ The coaching grows with you. Starts with simple tips, then adapts as it learns y
 
 | Layer | Technology | Why |
 |---|---|---|
-| **Gateway** | Node.js + Express | API REST, orchestration |
+| **Frontend** | React + Vite + Tailwind | The web page, served by the gateway |
+| **Gateway** | Node.js + Express | REST API, orchestration |
 | **AI Worker** | Python + FastAPI | RAG recommendation engine |
 | **Database** | PostgreSQL | Relational core for recipes/ingredients, with room to grow (JSONB, pgvector) without switching engines later |
-| **Recipe retrieval** | Deterministic overlap (Jaccard, k=3) | Measured against embedding search on real data — overlap won on every metric, three orders of magnitude faster ([#25](https://github.com/H-Alin02/YumOver/issues/25)) |
-| **LLM** | Gemini API (MVP) | Adapts the retrieved recipe and explains substitutions |
-| **Frontend (future)** | React Native | Cross-platform mobile |
+| **Recipe retrieval** | Deterministic overlap (Jaccard, k=3) | Measured against embedding search: overlap won on every metric and was about a thousand times faster ([#25](https://github.com/H-Alin02/YumOver/issues/25)) |
+| **LLM** | Gemini API | Adapts the retrieved recipe and explains substitutions |
+| **Hosting** | Google Cloud Run + Neon | Two services on Cloud Run, the database on Neon |
 
 ### Architecture
 
-Three parts. The **gateway** takes your request and it pulls the recipes out of the database and hands them over. The **matcher** compares
-your ingredients against every recipe it was given and keeps the three closest: under
-two ingredients in common it returns nothing at all, rather than the least bad guess.
-Then **Gemini rewrites** those three for what you actually have and explains the swaps.
-It never picks the recipes, so the three you see are the matcher's three.
+Three parts. The **gateway** takes your request, pulls the recipes out of the database and hands them over. The **matcher** compares
+your ingredients against every recipe it was given and keeps the three closest. If it finds fewer than three, the app
+first asks whether you have something else at home.
+Then **Gemini rewrites** those recipes for what you actually have and explains the swaps.
+It never picks the recipes. It can only say that one doesn't work without what you are missing, and then you don't see it.
 
 <p align="center">
   <img src="assets/ArchitectureDiagram.svg" alt="How YumOver works: a browser asks the Node.js gateway, which looks recipes up in PostgreSQL and passes them to a Python matcher; Gemini then rewrites the three closest. Dashed boxes mark what is planned and not built yet" width="820">
@@ -72,27 +78,9 @@ One request, start to finish.
 
 ---
 
-## Roadmap
-
-### Towards MVP
-
-- Pick what you have from a list of ingredients (based on available recipes)
-- Get three recipes you can actually cook
-- Swap out an ingredient you don't have, when it's swappable
-- Use up what's about to go bad first
-- Exclude what you're allergic to, deterministically
-
-### Post-MVP
-
-- A companion that remembers your patterns over time, not just recipes
-- Cross-platform mobile app (React Native)
-- Practical techniques for using up what you can't cook right away, not just more recipes
-
----
-
 ## Learning Goals
 
-What I plan to learn by building YumOver:
+What I am learning by building YumOver:
 
 - System design and microservices architecture
 - REST APIs with Node.js + Express
@@ -102,7 +90,7 @@ What I plan to learn by building YumOver:
 - AI integration (Gemini API)
 - Python + FastAPI for AI microservices
 - DevOps: CI/CD, Docker, cloud deploy
-- Cross-platform mobile frontend (React Native, future)
+- Web frontend with React
 - Git branch strategy and code review
 
 ---
@@ -110,7 +98,3 @@ What I plan to learn by building YumOver:
 ## License
 
 MIT License. See [LICENSE](LICENSE) for more information.
-
----
-
-</div>

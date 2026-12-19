@@ -26,6 +26,8 @@ Thumbs.db
 
 #Svilippo
 .claude/
+.agents/
+skills-lock.json
 CLAUDE.md
 docs/
 
