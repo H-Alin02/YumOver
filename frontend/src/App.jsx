@@ -9,6 +9,7 @@ import RecipeSkeleton from "./components/RecipeSkeleton";
 import { callAPI } from "./api";
 import QuestionBox from "./components/QuestionBox";
 import AllergenNotice from "./components/AllergenNotice";
+import { getAnonymousId } from "./anonymousId";
 
 const MIN_INGREDIENTS = 1;
 
@@ -47,7 +48,10 @@ export default function App() {
     try {
       const data = await callAPI("api/recipes/suggest", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Anonymous-Id": getAnonymousId()
+        },
         body: JSON.stringify({
           pantry: pantry.map((item) => item.key),
           also_have: extras,
