@@ -10,7 +10,7 @@ SECRET = "test-secret"
 client = TestClient(app_module.app, headers={"X-Worker-Secret": SECRET})
 
 
-def fake_adapt(recipe, pantry):
+def fake_adapt(recipe, pantry, other_titles):
     return AdaptedRecipe(
         recipe_id=recipe["id"],
         feasible=True,
@@ -111,10 +111,10 @@ def test_k_is_capped(recipes, ingredients):
 
 
 def test_one_failed_recipe_does_not_lose_the_others(recipes, ingredients, monkeypatch):
-    def fake_adapt_with_exception(recipe, pantry):
+    def fake_adapt_with_exception(recipe, pantry, other_titles):
         if recipe["id"] == 3:
             raise RuntimeError("Gemini timed out")
-        return fake_adapt(recipe, pantry)
+        return fake_adapt(recipe, pantry, other_titles)
 
     monkeypatch.setattr(app_module, "adapt", fake_adapt_with_exception)
 
@@ -146,10 +146,10 @@ def test_replacements_the_user_has_are_kept(index, recorded_response):
 def test_suggest_drops_a_recipe_with_a_missing_replacement(
     recipes, ingredients, monkeypatch, recorded_response
 ):
-    def recorded_adapt(recipe, pantry):
+    def recorded_adapt(recipe, pantry, other_titles):
         if recipe["id"] == 3:
             return AdaptedRecipe.model_validate_json(recorded_response)
-        return fake_adapt(recipe, pantry)
+        return fake_adapt(recipe, pantry, other_titles)
 
     monkeypatch.setattr(app_module, "adapt", recorded_adapt)
 
@@ -186,7 +186,7 @@ def ask_worker(pantry, recipes, ingredients, **extra):
 
 
 def test_a_thin_pantry_gets_a_question(recipes, ingredients, monkeypatch):
-    def gemini_must_not_be_called(recipe, pantry):
+    def gemini_must_not_be_called(recipe, pantry, other_titles):
         raise AssertionError("Gemini was called while the worker should only ask")
 
     monkeypatch.setattr(app_module, "adapt", gemini_must_not_be_called)
@@ -201,10 +201,31 @@ def test_ask_false_never_asks(recipes, ingredients):
 
 
 def test_fewer_than_k_recipes_gets_a_question(recipes, ingredients, monkeypatch):
-    def gemini_must_not_be_called(recipe, pantry):
+    def gemini_must_not_be_called(recipe, pantry, other_titles):
         raise AssertionError("Gemini was called while the worker should only ask")
 
     monkeypatch.setattr(app_module, "adapt", gemini_must_not_be_called)
     data = ask_worker(["zucchine"], recipes, ingredients)
     assert data["results"] == []
     assert data["question"]
+
+
+def test_each_recipe_knows_only_the_better_ranked_titles(
+    recipes, ingredients, monkeypatch
+):
+    received = {}
+
+    def recording_adapt(recipe, pantry, other_titles):
+        received[recipe["id"]] = other_titles
+        return fake_adapt(recipe, pantry, other_titles)
+
+    monkeypatch.setattr(app_module, "adapt", recording_adapt)
+    pantry = ["banane", "uova", "farina"]
+    results = ask_worker(pantry, recipes, ingredients, ask=False)["results"]
+
+    title_by_id = {r["id"]: r["title"] for r in recipes}
+    ranked_ids = [r["recipe_id"] for r in results]
+    ranked_titles = tuple(title_by_id[i] for i in ranked_ids)
+    assert len(ranked_ids) == 3
+    for position, recipe_id in enumerate(ranked_ids):
+        assert received[recipe_id] == ranked_titles[:position]

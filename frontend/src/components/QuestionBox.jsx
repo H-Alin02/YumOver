@@ -10,7 +10,7 @@ const QuestionBox = ({ question, displayByKey, onConfirm, onSkip }) => {
     return (
         <section className="flex flex-col gap-3.5 rounded-2xl border-t-4 border-mustard bg-card px-4.5 py-5 shadow-press-line">
             <h2 className="font-display text-[22px] leading-tight">Hai anche uno di questi?</h2>
-            <p className="text-sm text-muted">Con questi ingredienti trovo poco. Spunta quelli che hai.</p>
+            <p className="text-sm text-muted">Spunta quelli che hai.</p>
             <ul className="flex flex-wrap gap-2">
                 {question.map((item) => {
                     const on = picked.includes(item);

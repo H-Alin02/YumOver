@@ -54,9 +54,11 @@ def unfeasible(recipe_id: int, reason: str) -> AdaptedRecipe:
     )
 
 
-def safe_adapt(recipe: dict, pantry: list[str]) -> AdaptedRecipe:
+def safe_adapt(
+    recipe: dict, pantry: list[str], other_titles: tuple[str, ...]
+) -> AdaptedRecipe:
     try:
-        return adapt(recipe, pantry)
+        return adapt(recipe, pantry, other_titles)
     except Exception:
         logger.exception("adapt failed for recipe_id=%s", recipe["id"])
         return unfeasible(recipe["id"], "Gemini non ha risposto correttamente")
@@ -99,11 +101,17 @@ def suggest(
 
     full_pantry = request.pantry + request.also_have
     by_id = {r.id: r for r in request.recipes}
+    titles = tuple(by_id[m.recipe_id].title for m in matches)
     with ThreadPoolExecutor(max_workers=max(len(matches), 1)) as pool:
         adapted = list(
             pool.map(
-                lambda m: safe_adapt(by_id[m.recipe_id].model_dump(), full_pantry),
-                matches,
+                # each recipe only knows the better ranked ones, so two can't drop each other
+                lambda i: safe_adapt(
+                    by_id[matches[i].recipe_id].model_dump(),
+                    full_pantry,
+                    titles[:i],
+                ),
+                range(len(matches)),
             )
         )
     return SuggestResponse(
