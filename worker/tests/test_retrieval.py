@@ -58,9 +58,9 @@ def test_one_ingredient_skips_a_recipe_missing_too_much(index):
     # 15 is "Pollo alla Cacciatora", 8 ingredients are missing
     assert 15 not in found
     
-def test_extras_are_the_ingredients_that_unlock_most_recipes(index):
-    found = suggest_extras(index, ["melanzane"], [])
-    assert found == ["aglio", "basilico", "pomodori"]
+def test_extras_favor_recipes_that_use_more_leftovers(index):
+    found = suggest_extras(index, ["riso-da-risotto", "zucchine"], [])
+    assert {"brodo-vegetale", "burro", "cipolla"} <= set(found)
     
 def test_staples_alone_get_no_extras(index):
     found = suggest_extras(index, ["sale", "olio-di-oliva"], [])

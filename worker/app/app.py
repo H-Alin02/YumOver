@@ -91,7 +91,8 @@ def suggest(
         ingredients=[i.model_dump() for i in request.ingredients],
     )
     matches = retrieve(index, request.pantry, request.also_have, k=request.k)
-    if request.ask and len(matches) < request.k:
+    has_complete_recipe = len(matches) > 0 and len(matches[0].missing) == 0
+    if request.ask and not has_complete_recipe:
         extras = suggest_extras(index, request.pantry, request.also_have)
         if extras:
             return SuggestResponse(results=[], question=extras)
